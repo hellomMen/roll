@@ -1,43 +1,67 @@
 <!doctype html><html lang=sq><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>LOJA 3D</title>
 <style>
-*{box-sizing:border-box}body{background:#090912;color:white;margin:0;font:16px Arial,sans-serif}main,header{width:min(1150px,92%);margin:auto}header,nav,section,article{display:flex;align-items:center;justify-content:space-between}header{height:86px}strong,h1{font-weight:1000;font-style:italic;letter-spacing:-1px;font-size:26px}b{color:#c2ff45}button{cursor:pointer;color:inherit;font:bold 15px Arial;background:#212132;border:0;border-radius:12px;padding:14px 20px}button:hover{filter:brightness(1.25)}nav{gap:7px}nav button{background:none;color:#adaabd}nav .on,#play,#start{background:#c2ff45;color:#111321}section{position:relative;isolation:isolate;border-radius:25px;overflow:hidden;height:400px;padding:5%;background:#21134d}section canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-2;object-fit:cover;object-position:72%}section:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#110b2cf7,#180939a8 34%,transparent 65%);z-index:-1}h1{font-size:clamp(42px,6vw,84px);line-height:.9;margin:22px 0;letter-spacing:-4px}small{color:#c2ff45;font-weight:bold;letter-spacing:2px}p{color:#dbd8ec;line-height:1.5}#play{margin-top:8px;padding:17px 30px}h2{margin:36px 0 20px;letter-spacing:-1px}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:50px}article{background:#171724;overflow:hidden;border-radius:18px;flex-wrap:wrap;cursor:pointer;transition:.2s}article:hover{transform:translateY(-4px)}article canvas{width:100%}article div{padding:17px;font-size:20px;font-weight:bold}sub{display:block;font-size:13px;color:#aaa6bd;margin-top:6px}article button{margin-right:15px;font-size:20px;padding:10px 14px}dialog{padding:0;border:0;background:#151428;color:white;width:min(900px,96%);border-radius:18px;text-align:center}dialog::backdrop{background:#030312ed}dialog canvas{width:100%;max-height:60vh;display:block;touch-action:none}dialog div{padding:12px}#quit{float:right;padding:6px 12px}#hud{line-height:30px}dialog p{margin:8px} @media(max-width:720px){#grid{grid-template-columns:1fr}nav button{padding:10px;font-size:13px}strong{font-size:21px}section{height:340px}section:before{background:#12082866}h1{letter-spacing:-2px}section p{max-width:190px}}
-
-article div{flex:1;min-width:0;font-size:18px}
-.cover{width:100%;aspect-ratio:900/520;background:linear-gradient(#190e5080,#190e5080),url(rolling.jpg) center/cover;display:flex;justify-content:center}
-.cover img{height:100%;width:57.7778%;object-fit:contain}
-#player{width:min(800px,96vw,112dvh)}
-#player header{height:auto;padding:10px 0;gap:8px}
-#player button{padding:10px}
-iframe{display:block;width:100%;height:auto;aspect-ratio:4/3;border:none}
-iframe:fullscreen{height:100%}
+*{box-sizing:border-box}
+body{margin:0;color:#092d49;font: bold 16px Arial;background:#82fae9;min-height:100dvh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(65deg,transparent 26%,#00bfb64d 26% 36%,transparent 36%),linear-gradient(135deg,#00ded7 32%,#00bbc0 52%,transparent 52%);clip-path:polygon(46% 1%,75% 1%,100% 29%,30% 57%,66% 100%,0 74%,0 50%,51% 52%)}
+main{width:min(92%,960px);margin:auto;--gap:min(4.1vw,24px);padding: min(6.2vw,36px) 0}
+nav,#grid button,input{background:white;border-radius:min(4vw,24px);box-shadow:0 10px 18px #00517344;overflow:hidden}
+button,input{border:none;color:inherit;font:inherit;padding:0}
+button{background:none;cursor:pointer;touch-action:manipulation}
+nav{display:flex;margin:0 1.4% var(--gap);height:clamp(52px,14.6vw,84px)}
+nav button{flex:1;display:grid;place-items:center}
+nav button:hover,nav .active{background:#defafa}
+#home{flex:1.94;border-right:2px solid #eef3f4;font:bold min(7vw,42px) Arial;letter-spacing:-.08em}
+#home b{color:#008fb4}
+svg{width:clamp(21px,5.6vw,32px);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);grid-auto-flow:dense}
+#grid button{aspect-ratio:1;position:relative;width:100%;transition:transform .18s}
+#grid button:nth-child(9n+1),#grid button:nth-child(9n+8){grid-column:span 2;grid-row:span 2}
+#grid button:hover{transform:translateY(-3px)}
+#grid canvas,img{display:block;width:100%;height:100%;object-fit:cover}
+#grid span{position:absolute;bottom:0;left:0;width:100%;background:#062b49dc;color:white;padding:9px;opacity:0;font-size:clamp(12px,3vw,18px)}
+#grid button:is(:hover,:focus-visible) span{opacity:1}
+input{width:100%;padding:16px;margin-bottom:var(--gap)}
+#grid p{grid-column:1/-1}
+body:has(dialog[open]){overflow:hidden}
+dialog{border:none;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#091026;color:white;text-align:center}
+dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+iframe{border:0;width:100%;height:100%;display:block}
+#screenGame{width:100%;height:100%;min-height:0;object-fit:contain;touch-action:none;flex:1}
+#hud{display:block;padding:16px 94px 12px 10px}
+#help{margin:10px;font-size:14px}
+#start{padding:12px 20px;background:#76ffdf;color:#082a44;border-radius:12px;margin-bottom:10px}
+.tools{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));display:flex;gap:5px;z-index:5}
+.tools button{background:#082743ca;color:white;border-radius:50%;width:38px;height:38px;font-size:22px}
 </style>
-<header><strong><b>▶</b> LOJA<b>3D</b></strong><nav><button class=on id=all>Lojërat</button><button id=fav>♡ Të preferuarat</button></nav></header>
-<main><section><canvas id=hero width=1650 height=570></canvas><div><small>★ LOJA E JAVËS</small><h1>NEON<br>DRIFT</h1><p>Shmang pengesat në qytetin e neonit.</p><button id=play>▶　Luaj tani</button></div></section>
-<h2 id=heading>Të gjitha lojërat</h2><div id=grid></div></main>
-<dialog id=box><div><button id=quit aria-label=Mbyll>✕</button><span id=hud></span></div><canvas id=screenGame width=900 height=520></canvas><div><p id=help></p><button id=start>Fillo</button></div></dialog>
+<main><nav>
+<button id="home" aria-label="Të gjitha lojërat"><span>loja<b>3D</b></span></button>
+<button title="Më të luajturat"><svg viewBox="0 0 24 24"><path d="M9 22C0 17 6 9 11 2Q10 8 15 10L16 6Q25 18 15 22L12 16Z"/></svg></button>
+<button title="Më të rejat"><svg viewBox="0 0 24 24"><path d="M9 2L11.5 8 17 10 11.5 12 9 18 6.5 12 1 10 6.5 8Z M19 14L20 17 23 18 20 19 19 22 18 19 15 18 18 17Z"/></svg></button>
+<button title="Lojë e rastësishme"><svg viewBox="0 0 24 24"><path d="M7 7H17Q21 7 22 17Q22 23 16 18H8Q2 23 2 17Q3 7 7 7M6 13H10M8 11V15M15 14H15.1M18 11H18.1M12 7V5Q12 2 16 3"/></svg></button>
+<button title="Kërko"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg></button>
+<button title="Të preferuarat e mia"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M3 21V18C3 11 21 11 21 18V21Z"/></svg></button>
+</nav><input hidden type=search placeholder="Kërko lojën…" aria-label="Kërko lojën" id=query><div id=grid></div></main>
+<dialog id=box><div><span id=hud></span></div><canvas id=screenGame width=900 height=520></canvas><div><p id=help></p><button id=start>Fillo</button></div></dialog>
 <dialog id="player" aria-labelledby="gameTitle">
-<header><span id="gameTitle">Rolling Ball Run Numbers Game</span><button id="expand" aria-label="Ekran i plotë">⛶</button><button id="exitGame" aria-label="Mbyll">✕</button></header>
+<span hidden id=gameTitle>Rolling Ball Run Numbers Game</span>
 </dialog>
 <script>
 const player=document.querySelector('#player')
 function rolling(){
  const frame=document.createElement('iframe')
  frame.title=gameTitle.textContent
- frame.allowFullscreen=true
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-pointer-lock')
  frame.scrolling='no'
  frame.src='https://html5.gamedistribution.com/3d1d145a54c24d1fabc645b8226904b2/?gd_sdk_referrer_url='+encodeURIComponent('https://hellommen.github.io/roll/')
  player.append(frame)
- expand.hidden=!document.fullscreenEnabled
- expand.onclick=()=>frame.requestFullscreen()
- exitGame.onclick=()=>player.close()
- player.onclose=()=>frame.remove()
  player.showModal()
+ player.onclose=()=>frame.remove()
 }
 
 const names=['Neon Drift','Orbita','Kulla',gameTitle.textContent],types=['Gara','Hapësirë','Precizion','HyperJoy'],instructions=['Shmang blloqet. Përdor ← → ose prek anën e ekranit.','Kap kristalet. Përdor ← → ose prek anën e ekranit. Ke 3 jetë.','Prek ekranin ose shtyp hapësirën për të vendosur bllokun.']
 let mode=0,lane=0,time=0,score=0,lives=3,items=[],running=false,last,stack=[],x=0,dir=1
 function paint(el,m,live=false){
-let c=el.getContext('2d'),w=el.width,h=el.height,a=el===hero?1180:w/2
+let c=el.getContext('2d'),w=el.width,h=el.height,a=w/2
 c.save();c.scale(h/520,h/520);a*=520/h;w*=520/h
 function rect(color,...v){c.fillStyle=color;c.fillRect(...v)}
 function poly(color,...v){c.fillStyle=color;c.beginPath();for(let i=0;i<v.length;i+=2)c.lineTo(v[i],v[i+1]);c.fill()}
@@ -89,28 +113,64 @@ rect('#ffdc8f',-27,-30,54,21);rect('#181332',-183,-90,366,9);rect('#181332',-134
 }}
 c.restore()}
 let saved=JSON.parse(localStorage.games||'[]')
-function list(only){
-all.classList.toggle('on',!only);fav.classList.toggle('on',only)
-heading.textContent=only?'Të preferuarat':'Të gjitha lojërat'
-grid.replaceChildren()
-names.forEach((n,i)=>{
-let liked=saved.includes(i)
-if(only&&!liked)return
-let card=document.createElement('article')
-card.innerHTML='<canvas width=900 height=520></canvas><div>'+n+'<sub>'+types[i]+'</sub></div><button aria-label="Preferuar" aria-pressed="'+liked+'">'+(liked?'♥':'♡')+'</button>'
-if(i===3){
- card.firstChild.outerHTML='<span class="cover"><img src="rolling.jpg" alt=""></span>'
- grid.prepend(card)
-}else{grid.append(card);paint(card.firstChild,i)}
-card.tabIndex=0;card.onclick=()=>openGame(i);card.onkeydown=e=>{if(e.target===card&&e.key==='Enter')openGame(i)}
-card.lastChild.onclick=e=>{e.stopPropagation();saved=liked?saved.filter(j=>j!==i):saved.concat(i);localStorage.games=JSON.stringify(saved);list(only)}
+let filter=0,counts=JSON.parse(localStorage.plays||'[0,0,0,0]')
+const buttons=[...document.querySelectorAll('nav button')]
+buttons.forEach((btn,i)=>btn.onclick=()=>{
+ if(i===3)return openGame(Math.floor(Math.random()*names.length))
+ filter=filter===i?0:i
+ query.hidden=filter!==4
+ query.value=''
+ if(!query.hidden)query.focus()
+ list()
 })
-if(!grid.children.length)grid.textContent='Shtyp ♡ për të shtuar një lojë.'}
-paint(hero,0);list(false)
-all.onclick=()=>list(false);fav.onclick=()=>list(true);play.onclick=()=>openGame(0)
+query.oninput=list
+function list(){
+ buttons.forEach((btn,i)=>btn.classList.toggle('active',!!filter&&filter===i))
+ grid.replaceChildren()
+ let ids=[3,0,1,2]
+ if(filter===1)ids.sort((a,b)=>counts[b]-counts[a])
+ if(filter===2)ids=[3,2,1,0]
+ if(filter===5)ids=saved
+ for(const i of ids){
+  if(!names[i].toLowerCase().includes(query.value.toLowerCase()))continue
+  const tile=document.createElement('button')
+  tile.title=names[i]
+  tile.innerHTML=(i===3?'<img src="rolling.jpg" alt="">':'<canvas width=520 height=520></canvas>')+'<span>'+names[i]+'</span>'
+  if(i!==3)paint(tile.firstChild,i)
+  tile.onclick=()=>openGame(i)
+  grid.append(tile)
+ }
+ if(!grid.children.length)grid.innerHTML='<p>'+(filter===5?'Prek ♡ gjatë lojës për ta ruajtur këtu.':'Nuk u gjet asnjë lojë.')+'</p>'
+}
+list()
+for(const d of [box,player]){
+ const bar=document.createElement('div')
+ bar.className='tools'
+ bar.innerHTML='<button aria-label="Të preferuarat"></button><button aria-label="Mbyll">✕</button>'
+ d.prepend(bar)
+ bar.lastChild.onclick=()=>d.close()
+ bar.firstChild.onclick=()=>{
+  saved=saved.includes(mode)?saved.filter(n=>n!==mode):saved.concat(mode)
+  localStorage.games=JSON.stringify(saved)
+  bar.firstChild.textContent=saved.includes(mode)?'♥':'♡'
+ }
+ d.addEventListener('close',()=>{
+  running=false
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+  list()
+ })
+}
 function statusLine(){hud.textContent=names[mode]+' · '+score+' pikë · Rekordi '+(localStorage['best'+mode]||0)+(mode===1?' · ♥ '+lives:'')}
-function openGame(i){if(i===3)return rolling();mode=i;score=0;lives=3;statusLine();help.textContent=instructions[i];start.textContent='Fillo';start.hidden=false;paint(screenGame,i);box.showModal()}
-quit.onclick=()=>box.close();box.onclose=()=>running=false
+function openGame(i){
+ mode=i
+ counts[i]++
+ localStorage.plays=JSON.stringify(counts)
+ if(document.fullscreenEnabled&&!document.fullscreenElement)
+  document.documentElement.requestFullscreen().catch(()=>{})
+ if(i===3)rolling()
+ else {box.showModal();start.click()}
+ document.querySelector('dialog[open] .tools button').textContent=saved.includes(i)?'♥':'♡'
+}
 let frame
 start.onclick=()=>{
 cancelAnimationFrame(frame);start.hidden=true;help.textContent=instructions[mode];running=true;time=score=lane=0;lives=3;x=-260;dir=1;items=[{l:0,z:4}];stack=[{x:0,r:135,i:0}];last=performance.now();tick(last)}
