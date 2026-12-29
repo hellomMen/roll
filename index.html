@@ -1,13 +1,40 @@
 <!doctype html><html lang=sq><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>LOJA 3D</title>
 <style>
 *{box-sizing:border-box}body{background:#090912;color:white;margin:0;font:16px Arial,sans-serif}main,header{width:min(1150px,92%);margin:auto}header,nav,section,article{display:flex;align-items:center;justify-content:space-between}header{height:86px}strong,h1{font-weight:1000;font-style:italic;letter-spacing:-1px;font-size:26px}b{color:#c2ff45}button{cursor:pointer;color:inherit;font:bold 15px Arial;background:#212132;border:0;border-radius:12px;padding:14px 20px}button:hover{filter:brightness(1.25)}nav{gap:7px}nav button{background:none;color:#adaabd}nav .on,#play,#start{background:#c2ff45;color:#111321}section{position:relative;isolation:isolate;border-radius:25px;overflow:hidden;height:400px;padding:5%;background:#21134d}section canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-2;object-fit:cover;object-position:72%}section:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#110b2cf7,#180939a8 34%,transparent 65%);z-index:-1}h1{font-size:clamp(42px,6vw,84px);line-height:.9;margin:22px 0;letter-spacing:-4px}small{color:#c2ff45;font-weight:bold;letter-spacing:2px}p{color:#dbd8ec;line-height:1.5}#play{margin-top:8px;padding:17px 30px}h2{margin:36px 0 20px;letter-spacing:-1px}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:50px}article{background:#171724;overflow:hidden;border-radius:18px;flex-wrap:wrap;cursor:pointer;transition:.2s}article:hover{transform:translateY(-4px)}article canvas{width:100%}article div{padding:17px;font-size:20px;font-weight:bold}sub{display:block;font-size:13px;color:#aaa6bd;margin-top:6px}article button{margin-right:15px;font-size:20px;padding:10px 14px}dialog{padding:0;border:0;background:#151428;color:white;width:min(900px,96%);border-radius:18px;text-align:center}dialog::backdrop{background:#030312ed}dialog canvas{width:100%;max-height:60vh;display:block;touch-action:none}dialog div{padding:12px}#quit{float:right;padding:6px 12px}#hud{line-height:30px}dialog p{margin:8px} @media(max-width:720px){#grid{grid-template-columns:1fr}nav button{padding:10px;font-size:13px}strong{font-size:21px}section{height:340px}section:before{background:#12082866}h1{letter-spacing:-2px}section p{max-width:190px}}
+
+article div{flex:1;min-width:0;font-size:18px}
+.cover{width:100%;aspect-ratio:900/520;background:linear-gradient(#190e5080,#190e5080),url(rolling.jpg) center/cover;display:flex;justify-content:center}
+.cover img{height:100%;width:57.7778%;object-fit:contain}
+#player{width:min(800px,96vw,112dvh)}
+#player header{height:auto;padding:10px 0;gap:8px}
+#player button{padding:10px}
+iframe{display:block;width:100%;height:auto;aspect-ratio:4/3;border:none}
+iframe:fullscreen{height:100%}
 </style>
 <header><strong><b>▶</b> LOJA<b>3D</b></strong><nav><button class=on id=all>Lojërat</button><button id=fav>♡ Të preferuarat</button></nav></header>
 <main><section><canvas id=hero width=1650 height=570></canvas><div><small>★ LOJA E JAVËS</small><h1>NEON<br>DRIFT</h1><p>Shmang pengesat në qytetin e neonit.</p><button id=play>▶　Luaj tani</button></div></section>
 <h2 id=heading>Të gjitha lojërat</h2><div id=grid></div></main>
 <dialog id=box><div><button id=quit aria-label=Mbyll>✕</button><span id=hud></span></div><canvas id=screenGame width=900 height=520></canvas><div><p id=help></p><button id=start>Fillo</button></div></dialog>
+<dialog id="player" aria-labelledby="gameTitle">
+<header><span id="gameTitle">Rolling Ball Run Numbers Game</span><button id="expand" aria-label="Ekran i plotë">⛶</button><button id="exitGame" aria-label="Mbyll">✕</button></header>
+</dialog>
 <script>
-const names=['Neon Drift','Orbita','Kulla'],types=['Gara','Hapësirë','Precizion'],instructions=['Shmang blloqet. Përdor ← → ose prek anën e ekranit.','Kap kristalet. Përdor ← → ose prek anën e ekranit. Ke 3 jetë.','Prek ekranin ose shtyp hapësirën për të vendosur bllokun.']
+const player=document.querySelector('#player')
+function rolling(){
+ const frame=document.createElement('iframe')
+ frame.title=gameTitle.textContent
+ frame.allowFullscreen=true
+ frame.scrolling='no'
+ frame.src='https://html5.gamedistribution.com/3d1d145a54c24d1fabc645b8226904b2/?gd_sdk_referrer_url='+encodeURIComponent('https://hellommen.github.io/roll/')
+ player.append(frame)
+ expand.hidden=!document.fullscreenEnabled
+ expand.onclick=()=>frame.requestFullscreen()
+ exitGame.onclick=()=>player.close()
+ player.onclose=()=>frame.remove()
+ player.showModal()
+}
+
+const names=['Neon Drift','Orbita','Kulla',gameTitle.textContent],types=['Gara','Hapësirë','Precizion','HyperJoy'],instructions=['Shmang blloqet. Përdor ← → ose prek anën e ekranit.','Kap kristalet. Përdor ← → ose prek anën e ekranit. Ke 3 jetë.','Prek ekranin ose shtyp hapësirën për të vendosur bllokun.']
 let mode=0,lane=0,time=0,score=0,lives=3,items=[],running=false,last,stack=[],x=0,dir=1
 function paint(el,m,live=false){
 let c=el.getContext('2d'),w=el.width,h=el.height,a=el===hero?1180:w/2
@@ -71,7 +98,10 @@ let liked=saved.includes(i)
 if(only&&!liked)return
 let card=document.createElement('article')
 card.innerHTML='<canvas width=900 height=520></canvas><div>'+n+'<sub>'+types[i]+'</sub></div><button aria-label="Preferuar" aria-pressed="'+liked+'">'+(liked?'♥':'♡')+'</button>'
-grid.append(card);paint(card.firstChild,i)
+if(i===3){
+ card.firstChild.outerHTML='<span class="cover"><img src="rolling.jpg" alt=""></span>'
+ grid.prepend(card)
+}else{grid.append(card);paint(card.firstChild,i)}
 card.tabIndex=0;card.onclick=()=>openGame(i);card.onkeydown=e=>{if(e.target===card&&e.key==='Enter')openGame(i)}
 card.lastChild.onclick=e=>{e.stopPropagation();saved=liked?saved.filter(j=>j!==i):saved.concat(i);localStorage.games=JSON.stringify(saved);list(only)}
 })
@@ -79,7 +109,7 @@ if(!grid.children.length)grid.textContent='Shtyp ♡ për të shtuar një lojë.
 paint(hero,0);list(false)
 all.onclick=()=>list(false);fav.onclick=()=>list(true);play.onclick=()=>openGame(0)
 function statusLine(){hud.textContent=names[mode]+' · '+score+' pikë · Rekordi '+(localStorage['best'+mode]||0)+(mode===1?' · ♥ '+lives:'')}
-function openGame(i){mode=i;score=0;lives=3;statusLine();help.textContent=instructions[i];start.textContent='Fillo';start.hidden=false;paint(screenGame,i);box.showModal()}
+function openGame(i){if(i===3)return rolling();mode=i;score=0;lives=3;statusLine();help.textContent=instructions[i];start.textContent='Fillo';start.hidden=false;paint(screenGame,i);box.showModal()}
 quit.onclick=()=>box.close();box.onclose=()=>running=false
 let frame
 start.onclick=()=>{
